@@ -112,6 +112,8 @@ export function CheckinPage() {
   const [eventId, setEventId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [hideList, setHideList] = useState(false)
+  const [tableFilter, setTableFilter] = useState<string | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null)
   const [dialogGuest, setDialogGuest] = useState<CheckinGuest | null>(null)
   const [participants, setParticipants] = useState(1)
@@ -175,13 +177,36 @@ export function CheckinPage() {
     null
 
   const lang = i18n.resolvedLanguage ?? 'el'
+  const activeEventId = activeEvent?.id ?? null
+
+  // Tables of the shown event (placeholders like the dance floor aren't
+  // tables), and each guest's table there.
+  const tables = useMemo(
+    () => new Map((activeEvent?.seatingLayout ?? []).filter((e) => e.type !== 'placeholder').map((e) => [e.id, e])),
+    [activeEvent]
+  )
+  const tableIdOf = useCallback(
+    (g: CheckinGuest) =>
+      activeEventId ? (g.tableAssignments.find((a) => a.eventId === activeEventId)?.tableId ?? null) : null,
+    [activeEventId]
+  )
+  // A table tapped on the floor plan filters the list to its guests.
+  const filterTable = tableFilter ? (tables.get(tableFilter) ?? null) : null
+
   const guests = useMemo(() => {
-    const list = [...(snapshot?.guests ?? [])].sort((a, b) =>
+    let list = [...(snapshot?.guests ?? [])].sort((a, b) =>
       a.name.localeCompare(b.name, lang, { sensitivity: 'base' })
     )
+    if (filterTable) list = list.filter((g) => tableIdOf(g) === filterTable.id)
     const q = normalize(query.trim())
     return q ? list.filter((g) => normalize(g.name).includes(q)) : list
-  }, [snapshot, query, lang])
+  }, [snapshot, query, lang, filterTable, tableIdOf])
+
+  const tableStats = useMemo(() => {
+    if (!filterTable || !snapshot || !activeEventId) return null
+    const seated = snapshot.guests.filter((g) => tableIdOf(g) === filterTable.id)
+    return { checked: seated.filter((g) => g.attendance[activeEventId]).length, total: seated.length }
+  }, [filterTable, snapshot, activeEventId, tableIdOf])
 
   const stats = useMemo(() => {
     if (!snapshot || !activeEvent) return { guests: 0, people: 0, total: 0 }
@@ -289,7 +314,22 @@ export function CheckinPage() {
   // The list can be hidden to see the floor plan on its own (only offered
   // when there is one, so the page is never left empty).
   const hasLayout = !!activeEvent?.hasSeating && activeEvent.seatingLayout.length > 0
+  // A selected table shows its guests even when "Hide list" is on.
+  const showList = !(hideList && hasLayout) || !!filterTable
   const timeFormat = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' })
+  const tableName = (id: string | null) => {
+    const table = id ? tables.get(id) : undefined
+    return table ? (table.code || table.label || '—') : null
+  }
+
+  const selectTable = (id: string) => {
+    const next = tableFilter === id ? null : id // tapping it again clears
+    setTableFilter(next)
+    if (next) {
+      // The list sits above the floor plan — bring the table's guests into view.
+      requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+  }
 
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-4 bg-natural-bg px-4 py-5 text-natural-text">
@@ -339,7 +379,10 @@ export function CheckinPage() {
       {events.length > 1 && (
         <select
           value={activeEvent?.id ?? ''}
-          onChange={(e) => setEventId(e.target.value)}
+          onChange={(e) => {
+            setEventId(e.target.value)
+            setTableFilter(null) // tables belong to one event's floor plan
+          }}
           className="rounded-md border border-natural-border bg-white px-3 py-2 text-sm"
           aria-label={t('pages.checkin.event')}
         >
@@ -351,7 +394,7 @@ export function CheckinPage() {
         </select>
       )}
 
-      {!(hideList && hasLayout) && (
+      {showList && (
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-natural-muted" />
         <input
@@ -382,7 +425,26 @@ export function CheckinPage() {
         )}
       </div>
 
-      {!(hideList && hasLayout) && (
+      {showList && (
+      <div ref={listRef} className="flex scroll-mt-4 flex-col gap-2">
+      {filterTable && tableStats && (
+        <div className="flex items-center justify-between gap-3 rounded-md border border-natural-accent/40 bg-natural-soft px-3 py-2 text-sm">
+          <span>
+            {t('pages.checkin.tableFilter', {
+              table: tableName(filterTable.id),
+              checked: tableStats.checked,
+              total: tableStats.total,
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setTableFilter(null)}
+            className="flex shrink-0 items-center gap-1 text-natural-accent hover:underline"
+          >
+            <X className="h-4 w-4" /> {t('pages.checkin.showAll')}
+          </button>
+        </div>
+      )}
       <ul className="divide-y divide-natural-border overflow-hidden rounded-lg border border-natural-border bg-white">
         {guests.length === 0 && <li className="px-4 py-6 text-center text-sm text-natural-muted">{t('pages.checkin.noGuests')}</li>}
         {guests.map((g) => {
@@ -400,6 +462,8 @@ export function CheckinPage() {
                   <span className="font-medium">{g.name}</span>
                   <span className="text-xs text-natural-muted">
                     {t('pages.checkin.expected', { count: expectedOf(g) })}
+                    {hasLayout &&
+                      ` · ${tableName(tableIdOf(g)) ? t('pages.checkin.table', { table: tableName(tableIdOf(g)) }) : t('pages.checkin.noTable')}`}
                     {g.declined && ` · ${t('pages.checkin.declined')}`}
                   </span>
                 </span>
@@ -419,12 +483,31 @@ export function CheckinPage() {
           )
         })}
       </ul>
+      </div>
       )}
 
       {hasLayout && activeEvent && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-serif text-lg">{t('pages.checkin.layout')}</h2>
-          <SeatingLayoutViewer elements={activeEvent.seatingLayout} myTableId={myTableId} />
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-serif text-lg">{t('pages.checkin.layout')}</h2>
+            {filterTable ? (
+              <button
+                type="button"
+                onClick={() => setTableFilter(null)}
+                className="flex items-center gap-1 text-sm text-natural-accent hover:underline"
+              >
+                <X className="h-4 w-4" /> {t('pages.checkin.showAll')}
+              </button>
+            ) : (
+              <span className="text-xs text-natural-muted">{t('pages.checkin.tapTable')}</span>
+            )}
+          </div>
+          <SeatingLayoutViewer
+            elements={activeEvent.seatingLayout}
+            myTableId={myTableId}
+            selectedTableId={tableFilter}
+            onSelectTable={(table) => selectTable(table.id)}
+          />
         </section>
       )}
 
