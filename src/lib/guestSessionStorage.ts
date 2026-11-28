@@ -19,7 +19,7 @@ export interface VerifiedGuestSession {
 }
 
 // Remembers, per celebration, the last guest identity a visitor
-// successfully verified via GuestLoginForm's 2FA flow (GET
+// successfully verified via GuestLoginForm's 2FA flow (POST
 // /api/public/access/confirm, see PUBLIC-API.md in
 // app.our-venues.com) — both the plain `contact` string and the
 // signed guest session `token` it returns — so a returning visitor (or a
