@@ -386,8 +386,12 @@ side on desktop (`md:w-96` sidebar).
 `PrivacySiteGate` (own access rule, must start with no network). Opened from
 the admin's Events tab (`?event=` preselects the event) or a staff link
 (`?key=`, stored per celebration so the page still works reopened offline).
-Search + guest list sorted by name + per-event check-in popup + floor plan
-(`SeatingLayoutViewer`, the tapped guest's table highlighted). Data:
+Search + guest list sorted by name (each row shows the guest's table for the
+selected event) + per-event check-in popup + floor plan (`SeatingLayoutViewer`,
+the tapped guest's table highlighted). Tapping a table on the floor plan
+filters the list to its guests (with "x of y arrived" for that table; tap it
+again or "Show all" to clear; it also overrides "Hide list" and scrolls to
+the list); changing the event clears it. Data:
 `src/lib/api/checkin.ts` (backend `/api/public/checkin/…`, key as
 `X-Checkin-Key`); on-device snapshot/queue/key in `src/lib/checkinStore.ts`
 (check-ins show immediately and sync automatically while online — right
