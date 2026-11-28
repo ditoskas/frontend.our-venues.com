@@ -27,11 +27,35 @@
     },
     "access": {
       "intro": "This celebration is private. Enter your email or phone to request access.",
-      "contactLabel": "Email or Phone",
-      "sendButton": "Send",
-      "codeLabel": "Access Code",
-      "codeIssuedNote": "Your code is {{code}} — shown here directly for now, no email/SMS is sent yet.",
-      "loginButton": "Login",
+      "contactLabel": "Phone or email",
+      "contactHint": "Phone without spaces, with or without country code (e.g. 6938699188 or +306938699188), or your email.",
+      "sendButton": "Continue",
+      "needEmail": "We don't have an email for you yet. Enter it and we'll send you a code to confirm it's you.",
+      "emailLabel": "Your email",
+      "sendCodeButton": "Send code",
+      "codeSent": "We sent a 6-digit code to {{email}}. Check your inbox (and spam folder).",
+      "codeSentNoAddress": "We sent you a 6-digit code by email.",
+      "devCodeNote": "Development: email isn't configured, your code is {{code}}.",
+      "codeLabel": "Code",
+      "loginButton": "Verify",
+      "resend": "Send the code again",
+      "resent": "A new code is on its way.",
+      "changeContact": "Use a different phone or email",
+      "wrongCode": "That code isn't right or has expired. Try again or ask for a new one.",
+      "emailNotUsable": "This email can't be used. Please enter another one.",
+      "contactProblems": {
+        "spaces": "Write the phone without spaces, e.g. 6938699188 or +306938699188.",
+        "invalidPhone": "That doesn't look like a phone number. Use digits only, e.g. 6938699188 or +306938699188.",
+        "invalidEmail": "That doesn't look like an email address."
+      },
+      "errors": {
+        "invalidContact": "Please check the phone or email you entered.",
+        "invalidEmail": "Please check the email you entered.",
+        "notFound": "We couldn't find an invitation with this phone or email.",
+        "tooSoon": "A code was just sent. Please wait a few seconds before asking again.",
+        "emailFailed": "We couldn't send the email right now. Please try again in a little while.",
+        "generic": "Something went wrong. Please try again."
+      },
       "genericError": "Something went wrong. Please try again."
     },
     "reservation": {

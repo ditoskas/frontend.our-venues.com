@@ -189,35 +189,33 @@ rendering `<Outlet />`. `/access` is a sibling route nested under
 `<Monogram>`), but **outside** `PrivacySiteGate`/`MainLayout` — no navbar,
 just the centered form (`src/pages/AccessGatePage.tsx`).
 
-The form itself is `src/components/GuestLoginForm.tsx` — a two-step
-"contact then code" flow shared with the reservation page below, both
-hitting `GET /api/public/access/confirm` (`confirmAccess()` in
-`src/lib/api/access.ts`) with `guid` + `contact` (email or phone), the
-second step adding `code`. It doesn't know or care what happens after
+The form itself is `src/components/GuestLoginForm.tsx` — a "contact →
+(email if missing) → emailed code" flow shared with the reservation page and
+the Live Events upload, calling `POST /api/public/access/confirm`
+(`confirmAccess()` in `src/lib/api/access.ts`). It doesn't know or care what happens after
 verification — it takes an `onVerified(contact, result)` callback.
 `AccessGatePage` passes one that calls `grantSiteAccess()` (sets the
 local flag) and navigates to `/`, where `PrivacySiteGate` re-checks and
 lets it through.
 
-The backend endpoint is real (see `PUBLIC-API.md`): step 1 matches
-`contact` against one of the celebration's actual guests (phone exact,
-email case-insensitive) and generates a genuine 6-digit code, only while
-the celebration is "active" (now before `celebrationDate + 1 day`); step
-2 verifies that code (single-use, 10-minute expiry) and returns the
-guest's real `displayName`/`maxAttendees`. **There's no email/SMS
-delivery integration yet** — the backend hands the code straight back in
-the step-1 response, and `GuestLoginForm` displays it inline
-(`pages.access.codeIssuedNote`) so the flow is actually completable until
-real delivery is wired up. The response also includes a signed guest
-session `token` (`ConfirmAccessResult.token`, expiring at the same
-`celebrationDate + 1 day`) — `GuestLoginForm` persists both `contact` and
-`token` to `src/lib/guestSessionStorage.ts` (`setVerifiedGuestSession()`,
-keyed by celebration id, self-expiring at the same moment the token does)
-on every successful verify. This is what lets a returning visit (or
-switching between the access gate, reservation page, and the "add a Live
-Events photo" modal within one browser session) skip straight past the
-login step — see "Happening Now" below for the one place the `token`
-itself is actually sent to the backend, not just remembered.
+**The sign-in flow** (`POST /api/public/access/confirm`, see the backend's
+`PUBLIC-API.md`): `contact` is the guest's email, or a phone typed without
+spaces in any style (`+306938699188`, `00306938699188`, `6938699188` — the
+backend matches the last 10 digits); the form rejects spaces up front. If the
+guest has an email, a 6-digit code is **emailed** there and the code screen
+shows the masked address ("n••e@example.com") with "send again" / "use a
+different phone or email". If the guest has **no** email, the form first asks
+for one; the code is sent there and the backend saves the address on the guest
+once the code is verified. Errors map to messages via `accessErrorOf()`
+(`src/lib/api/access.ts`). In local dev without email configured the backend
+returns `devCode`, shown as a dashed "Development" note. Verifying returns the
+guest's `displayName`/`maxAttendees` and a signed guest session `token`
+(expiring at `celebrationDate + 1 day`) — `GuestLoginForm` persists `contact`
+and `token` to `src/lib/guestSessionStorage.ts` (`setVerifiedGuestSession()`,
+keyed by celebration id, self-expiring with the token) on every successful
+verify, so a returning visit (or the access gate → reservation page → "add a
+Live Events photo" modal within one browser session) skips the login step —
+see "Happening Now" below for where the `token` is sent to the backend.
 `grantSiteAccess()`'s separate `localStorage` flag is still the only thing
 gating `PrivacySiteGate` — the two storages track different things
 (site-wide access vs. this specific guest's identity) and aren't tied
