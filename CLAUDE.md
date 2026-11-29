@@ -90,7 +90,10 @@ Translation strings live in `src/i18n/locales/{el,en,ru}.json`.
   `localStorage` (key `i18nextLng`) — it deliberately does **not** infer
   the language from the browser/OS locale, so first-time visitors always
   land on Greek. Switching language is done through `<LanguageSwitcher />`
-  (`src/components/LanguageSwitcher.tsx`), which persists the choice.
+  (`src/components/LanguageSwitcher.tsx`), which persists the choice. It's a
+  compact dropdown (button = current code, e.g. "EL ▾") to save navbar space
+  on phones; the list shows each language in its **own** name (Ελληνικά /
+  English / Русский) so a guest can find theirs whatever the current language.
 - Use `useTranslation()` / `t('key')` for plain strings, and `<Trans>` when
   a string needs embedded markup (e.g. wrapping part of a sentence in a
   tag) — write the markup directly into the locale JSON string and match it
