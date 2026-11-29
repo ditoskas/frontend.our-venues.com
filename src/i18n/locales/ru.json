@@ -9,6 +9,7 @@
   "pages": {
     "comingSoon": "Скоро здесь появится содержимое.",
     "invitation": {
+      "godparentTitle": "Крёстные",
       "saveTheDate": "Сохраните дату",
       "scrollHint": "Смотреть приглашение",
       "countingDown": "Отсчитываем мгновения",

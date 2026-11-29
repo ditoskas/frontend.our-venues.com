@@ -81,6 +81,8 @@ export interface PublicCelebration {
     headline: LocalizedText
     quote: LocalizedText
     countdownParagraph: LocalizedText
+    /** Christening only: free text about the godparent(s), may span lines (all-null for a Marriage). */
+    godparentInfo: LocalizedText
     heroBackgroundUrl: string | null
     invitationUrl: string | null
     maxGuestsPerInvitation: number | null

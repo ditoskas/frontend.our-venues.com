@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Calendar, Heart } from 'lucide-react'
+import { Calendar, Heart, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCelebration } from '@/context/CelebrationContext'
 import { resolveBackendAssetUrl } from '@/lib/apiClient'
@@ -56,7 +56,11 @@ export function Countdown() {
       <div className="mx-auto max-w-3xl px-4">
         {timeLeft.isOver ? (
           <div className="flex flex-col items-center rounded-2xl border border-natural-border bg-white p-8 text-center shadow-sm">
-            <Heart className="mb-3 h-8 w-8 animate-pulse text-natural-accent" aria-hidden="true" />
+            {celebration.type === 'Christening' ? (
+              <Sparkles className="mb-3 h-8 w-8 animate-pulse text-natural-accent" aria-hidden="true" />
+            ) : (
+              <Heart className="mb-3 h-8 w-8 animate-pulse text-natural-accent" aria-hidden="true" />
+            )}
             <h3 className="font-serif text-2xl font-normal text-natural-text">
               {t('pages.invitation.dayArrived')}
             </h3>
