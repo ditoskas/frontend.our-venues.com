@@ -9,6 +9,7 @@
   "pages": {
     "comingSoon": "Σύντομα κοντά σας.",
     "invitation": {
+      "godparentTitle": "Ανάδοχος",
       "saveTheDate": "Κρατήστε την Ημερομηνία",
       "scrollHint": "Δείτε την Πρόσκληση",
       "countingDown": "Μετράμε αντίστροφα",

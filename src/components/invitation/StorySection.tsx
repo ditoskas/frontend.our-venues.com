@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react'
+import { Heart, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCelebration } from '@/context/CelebrationContext'
 import { resolveBackendAssetUrl } from '@/lib/apiClient'
@@ -18,7 +18,11 @@ export function StorySection() {
     <section className="py-12 md:py-16">
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-12 text-center">
-          <Heart className="mx-auto mb-3 h-6 w-6 animate-pulse text-natural-accent" aria-hidden="true" />
+          {celebration.type === 'Christening' ? (
+            <Sparkles className="mx-auto mb-3 h-6 w-6 animate-pulse text-natural-accent" aria-hidden="true" />
+          ) : (
+            <Heart className="mx-auto mb-3 h-6 w-6 animate-pulse text-natural-accent" aria-hidden="true" />
+          )}
           <h2 className="font-serif text-3xl font-normal tracking-tight text-natural-text md:text-4xl">
             {storyTitle ?? t('pages.invitation.storyTitleFallback')}
           </h2>

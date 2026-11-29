@@ -9,6 +9,7 @@
   "pages": {
     "comingSoon": "Coming soon.",
     "invitation": {
+      "godparentTitle": "Godparent",
       "saveTheDate": "Save The Date",
       "scrollHint": "Read Invitation Scroll",
       "countingDown": "Counting down the moments",

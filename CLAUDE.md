@@ -57,7 +57,18 @@ properties under `:root[data-theme="..."]`, so every `bg-natural-*`/
 `text-natural-*` utility repaints by itself. Code that can't use the CSS
 variables (the Events map's SVG markers) reads them at runtime with
 `getComputedStyle`. Add a palette with a new `:root[data-theme="..."]` block
-plus a case in `resolveTheme()`. Recovered from the 2026-08 snapshot (branch
+plus a case in `resolveTheme()`.
+
+**Christening look.** The invitation `Hero` has two looks: the dark,
+photo-led one for a Marriage (stone overlay), and a light one for a
+Christening built from the theme tokens (photo under a `natural-bg` wash,
+`natural-text`/`natural-accent`), so the boy / girl palette shows from the
+first screen. A Christening says only who it's for — the baby's
+`childName` once set (`celebrationNames()`, `src/lib/celebrationNames.ts`;
+the parents' names until then) — and uses lucide `Sparkles` where a wedding
+uses `Heart` (hero, countdown, story). `GodparentSection` shows
+`celebrationInfo.godparentInfo` (Christening only, line breaks kept)
+between the countdown and the story. Recovered from the 2026-08 snapshot (branch
 `recovered/thinkpositive-2026-08-26`).
 
 **Favicons** are the same brand-kit set as the admin (`app.our-venues.com/src/public/`):
@@ -107,7 +118,9 @@ lockup used for a couple's or event's branding. Props: `name1`, `name2`,
 - Monogram initials: first letters of `name1`/`name2`, joined with `&` for
   `Marriage` (e.g. `D&M`), concatenated with no separator for `Christening`
   (e.g. `DM`). The full-name line below mirrors the same distinction (`Name1
-  & Name2` vs `Name1 Name2`).
+  & Name2` vs `Name1 Name2`). An empty `name2` means a single name (a
+  Christening's child): one initial, no `&`. Callers pass
+  `celebrationNames(celebration)`, never `coupleInfo` directly.
 - Rendered in `font-monogram` (Alegreya, bold italic) inside a double-ring
   circular badge — deliberately a distinct token from `font-serif` even
   though it currently points at the same family, so the monogram's font can
@@ -305,9 +318,9 @@ The modal is **login (skippable) then the post form**, not always both:
    token is missing/invalid/expired, so a stale/tampered stored session
    fails loudly rather than silently posting as the wrong guest.
    `PublicLiveEventItem.status` (`"pending"` | `"published"`) comes back
-   on the created item — this app doesn't currently branch on it (no
-   "your photo is awaiting approval" messaging yet), it's just there if a
-   future UI wants it. Whether a fresh submission starts as `"pending"` or
+   on the created item — when it's `"pending"` the modal says the photo
+   will appear once the couple approves it and doesn't add it to the feed
+   (the feed itself only ever lists published photos). Whether a fresh submission starts as `"pending"` or
    `"published"` is entirely the backend's call
    (`Celebration.isConfirmationRequiredOnLiveEvents`, admin-only setting,
    not exposed on the public celebration response) — this app has no

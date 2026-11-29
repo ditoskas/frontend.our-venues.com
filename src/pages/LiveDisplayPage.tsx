@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCelebration } from '@/context/CelebrationContext'
 import { Monogram } from '@/components/Monogram'
+import { celebrationNames } from '@/lib/celebrationNames'
 import { resolveBackendAssetUrl } from '@/lib/apiClient'
 import { pickLocalized } from '@/lib/localized'
 import { getLiveEvents, type PublicLiveEventItem } from '@/lib/api/liveEvents'
@@ -40,7 +41,7 @@ function sameIds(a: PublicLiveEventItem[], b: PublicLiveEventItem[]): boolean {
 export function LiveDisplayPage() {
   const { t, i18n } = useTranslation()
   const { celebrationId, celebration } = useCelebration()
-  const { husband, wife } = celebration.coupleInfo
+  const { name1, name2 } = celebrationNames(celebration)
   const { showLive, heroBackgroundUrl } = celebration.celebrationInfo
 
   const [items, setItems] = useState<PublicLiveEventItem[]>([])
@@ -82,8 +83,8 @@ export function LiveDisplayPage() {
       <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
         <div className="mb-14 flex justify-center">
           <Monogram
-            name1={husband.firstName}
-            name2={wife.firstName}
+            name1={name1}
+            name2={name2}
             date={celebration.celebrationInfo.celebrationDate}
             type={celebration.type}
           />
