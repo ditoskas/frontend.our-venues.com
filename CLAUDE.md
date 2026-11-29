@@ -5,7 +5,7 @@
 The public-facing frontend for **o-gamos-mas.com**, a wedding and
 christening ("baptism") planning platform. This is the frontend
 implementation for the backend at
-`C:\Users\toska\My Drive (ditoskas@gmail.com)\MyProjects\our-venues.com\app.our-venues.com` (a Next.js
+`C:\Users\toska\My Drive (ditoskas@gmail.com)\MyProjects\o-gamos-mas.com\app.our-venues.com` (a Next.js
 admin app with no public UI of its own) — this app is what consumes that
 backend's API.
 
