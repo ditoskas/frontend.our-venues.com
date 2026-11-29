@@ -88,6 +88,7 @@
       "imagePlaceholder": "Choose a photo",
       "sendButton": "Send",
       "successMessage": "Thanks for sharing — your photo is now live.",
+      "pendingMessage": "Thanks for sharing! Your photo will appear here once the couple approves it.",
       "loading": "Loading the live feed…",
       "loadError": "Couldn't load the live feed. Please try again.",
       "empty": "No photos yet. Be the first to share a moment!"
