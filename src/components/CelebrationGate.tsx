@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CelebrationProvider } from '@/context/CelebrationContext'
+import { resolveTheme } from '@/lib/theme'
 import { resolveCelebrationId } from '@/lib/celebrationId'
 import { getPublicCelebration, type PublicCelebration } from '@/lib/api/celebrations'
 import { redeemInvite } from '@/lib/api/access'
@@ -75,6 +76,21 @@ export function CelebrationGate() {
     // Runs once per celebration: the invite code is read from the URL the
     // page was opened with, then removed from it.
   }, [celebrationId])
+
+  // Stamps the celebration's palette on <html> (`data-theme`, see
+  // `@/lib/theme` and CLAUDE.md "Theme"). Here, above every page, so the
+  // access gate, check-in and the live display get it too.
+  useEffect(() => {
+    const theme = state.status === 'ready' ? resolveTheme(state.celebration) : undefined
+    if (theme) {
+      document.documentElement.dataset.theme = theme
+    } else {
+      delete document.documentElement.dataset.theme
+    }
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
+  }, [state])
 
   if (!celebrationId || state.status === 'error') {
     return <Navigate to="/404" replace />

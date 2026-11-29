@@ -14,8 +14,15 @@ import type { CelebrationEvent } from '@/lib/api/celebrations'
 const DEFAULT_CENTER = { lat: 37.9838, lng: 23.7275 }
 
 const PAST_MARKER_COLOR = '#b8b8a8'
-const FUTURE_MARKER_COLOR = '#7c7c5c'
 const MARKER_SIZE = 30
+
+// The active palette's color (a Christening theme overrides it on <html>,
+// see `@/lib/theme`) — the marker is an SVG image, so it can't use the CSS
+// variable directly. Falls back to the default palette.
+function paletteColor(name: 'accent' | 'bg', fallback: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(`--color-natural-${name}`).trim()
+  return value || fallback
+}
 
 // A filled map-pin teardrop (the exact outline lucide-react's own MapPin
 // icon uses, so the marker on the map echoes the same shape as
@@ -23,13 +30,14 @@ const MARKER_SIZE = 30
 // "hole" punched near the top, standard classic-pin look — used instead of
 // Google's default red pin / a plain flat circle.
 function pinIconUrl(color: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${MARKER_SIZE}" height="${MARKER_SIZE}" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" fill="${color}" stroke="#fdfbf7" stroke-width="1"/><circle cx="12" cy="10" r="3.4" fill="#fdfbf7"/></svg>`
+  const bg = paletteColor('bg', '#fdfbf7')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${MARKER_SIZE}" height="${MARKER_SIZE}" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" fill="${color}" stroke="${bg}" stroke-width="1"/><circle cx="12" cy="10" r="3.4" fill="${bg}"/></svg>`
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`
 }
 
 function pinIcon(g: typeof google, past: boolean): google.maps.Icon {
   return {
-    url: pinIconUrl(past ? PAST_MARKER_COLOR : FUTURE_MARKER_COLOR),
+    url: pinIconUrl(past ? PAST_MARKER_COLOR : paletteColor('accent', '#7c7c5c')),
     scaledSize: new g.maps.Size(MARKER_SIZE, MARKER_SIZE),
     anchor: new g.maps.Point(MARKER_SIZE / 2, MARKER_SIZE - 3),
   }
