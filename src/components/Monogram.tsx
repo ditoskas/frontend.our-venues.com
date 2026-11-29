@@ -36,8 +36,11 @@ export function Monogram({ name1, name2, date, type, size = 'lg', className = ''
   const isMarriage = type === 'Marriage'
   const initial1 = name1.trim().charAt(0).toUpperCase()
   const initial2 = name2.trim().charAt(0).toUpperCase()
-  const monogramText = isMarriage ? `${initial1}&${initial2}` : `${initial1}${initial2}`
-  const namesText = isMarriage ? `${name1} & ${name2}` : `${name1} ${name2}`
+  // A single name (a Christening's child, see `@/lib/celebrationNames`) gets
+  // one initial and no "&".
+  const single = !name2.trim()
+  const monogramText = single ? initial1 : isMarriage ? `${initial1}&${initial2}` : `${initial1}${initial2}`
+  const namesText = single ? name1 : isMarriage ? `${name1} & ${name2}` : `${name1} ${name2}`
 
   const formattedDate = date
     ? new Intl.DateTimeFormat(i18n.resolvedLanguage, {

@@ -68,6 +68,9 @@ export interface PublicCelebration {
   /** Christening palette (boy / girl) — see `@/lib/theme`. `null` for a
    *  Marriage, or a Christening whose gender hasn't been chosen yet. */
   childGender: ChildGender | null
+  /** Christening only: the baby's name, shown instead of the parents' (see
+   *  `@/lib/celebrationNames`). `null` for a Marriage or when unset. */
+  childName: string | null
   /** Locales the admin is actively maintaining translations in for this
    *  celebration — a hint for e.g. the language switcher, not a filter:
    *  every LocalizedText field below still returns all locales regardless. */

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Heart, CalendarDays, Ticket, Users, Sparkles, type LucideIcon } from 'lucide-react'
 import { Monogram } from '@/components/Monogram'
+import { celebrationNames } from '@/lib/celebrationNames'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useCelebration } from '@/context/CelebrationContext'
 
@@ -22,7 +23,7 @@ const navItems: {
 export function Navbar() {
   const { t } = useTranslation()
   const { celebration } = useCelebration()
-  const { husband, wife } = celebration.coupleInfo
+  const { name1, name2 } = celebrationNames(celebration)
   // Gate nav items behind their celebrationInfo.show* flag, if they have
   // one — see PUBLIC-API.md's celebration route ("Reception Seating" /
   // "Happening Now" / "Reservation" nav items are admin-toggled per
@@ -37,8 +38,8 @@ export function Navbar() {
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 md:h-20 sm:px-6">
         <NavLink to="/" className="shrink-0" aria-label={t('nav.invitation')}>
           <Monogram
-            name1={husband.firstName}
-            name2={wife.firstName}
+            name1={name1}
+            name2={name2}
             date={celebration.celebrationInfo.celebrationDate}
             type={celebration.type}
             size="sm"

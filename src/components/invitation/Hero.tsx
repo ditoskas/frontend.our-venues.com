@@ -16,6 +16,9 @@ export function Hero() {
   const { husband, wife } = celebration.coupleInfo
   const { celebrationDate, headline, quote, heroBackgroundUrl } = celebration.celebrationInfo
   const isMarriage = celebration.type === 'Marriage'
+  // A Christening with the child's name set shows the baby, with the parents
+  // on a small line below (see `@/lib/celebrationNames`).
+  const childName = !isMarriage ? celebration.childName : null
 
   const localizedHeadline = pickLocalized(headline, i18n.resolvedLanguage)
   const localizedQuote = pickLocalized(quote, i18n.resolvedLanguage)
@@ -57,6 +60,16 @@ export function Hero() {
           </div>
         )}
 
+        {childName ? (
+          <>
+            <h1 className="mb-3 font-serif text-5xl font-light leading-none tracking-tight text-stone-100 drop-shadow-md sm:text-7xl md:text-8xl">
+              {childName}
+            </h1>
+            <p className="mb-6 font-sans text-xs uppercase tracking-widest text-stone-300 sm:text-sm">
+              {husband.firstName} {husband.lastName} &amp; {wife.firstName} {wife.lastName}
+            </p>
+          </>
+        ) : (
         <h1 className="mb-6 font-serif text-4xl font-light leading-none tracking-tight text-stone-100 drop-shadow-md sm:text-6xl md:text-7xl">
           {husband.firstName} {husband.lastName}
           {isMarriage ? (
@@ -73,6 +86,7 @@ export function Hero() {
           )}
           {wife.firstName} {wife.lastName}
         </h1>
+        )}
 
         {localizedHeadline && (
           <p className="mb-8 max-w-xl font-serif text-sm font-light uppercase leading-relaxed tracking-widest text-stone-200 sm:text-lg">
