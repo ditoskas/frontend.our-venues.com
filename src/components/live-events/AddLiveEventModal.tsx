@@ -69,6 +69,9 @@ export function AddLiveEventModal({ onClose, onCreated }: AddLiveEventModalProps
   const [image, setImage] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The celebration may require approval: then the photo is "pending" and
+  // only appears in the feed after the couple/professional publishes it.
+  const [awaitingApproval, setAwaitingApproval] = useState(false)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -83,7 +86,11 @@ export function AddLiveEventModal({ onClose, onCreated }: AddLiveEventModalProps
         description: description.trim() || undefined,
         image,
       })
-      onCreated(item)
+      if (item.status === 'pending') {
+        setAwaitingApproval(true)
+      } else {
+        onCreated(item)
+      }
       setStep('success')
     } catch {
       setError(t('pages.access.genericError'))
@@ -227,7 +234,7 @@ export function AddLiveEventModal({ onClose, onCreated }: AddLiveEventModalProps
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
               <Check className="h-7 w-7" aria-hidden="true" />
             </div>
-            <p className="font-sans text-sm text-natural-muted">{t('pages.happeningNow.successMessage')}</p>
+            <p className="font-sans text-sm text-natural-muted">{t(awaitingApproval ? 'pages.happeningNow.pendingMessage' : 'pages.happeningNow.successMessage')}</p>
             <button
               type="button"
               onClick={onClose}

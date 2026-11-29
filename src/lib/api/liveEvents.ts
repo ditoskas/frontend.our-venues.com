@@ -13,7 +13,7 @@ export interface PublicLiveEventItem {
   description: string | null
   uploadedAt: string
   imageUrl: string
-  /** "pending" needs a moderator to publish it, "published" is already live — see PUBLIC-API.md. Not filtered by GET below; every item is returned regardless. */
+  /** "pending" waits for the couple/professional's approval and only ever comes back from the POST; the GET feed lists published photos only — see PUBLIC-API.md. */
   status?: 'pending' | 'published'
 }
 

@@ -5,7 +5,7 @@
 The public-facing frontend for **o-gamos-mas.com**, a wedding and
 christening ("baptism") planning platform. This is the frontend
 implementation for the backend at
-`C:\Users\toska\My Drive (ditoskas@gmail.com)\MyProjects\our-venues.com\app.our-venues.com` (a Next.js
+`C:\Users\toska\My Drive (ditoskas@gmail.com)\MyProjects\o-gamos-mas.com\app.our-venues.com` (a Next.js
 admin app with no public UI of its own) — this app is what consumes that
 backend's API.
 
@@ -42,8 +42,23 @@ original template's Playfair Display/Inter because it has full Greek +
 Cyrillic + Latin glyph coverage in one family — needed since the site ships
 in el/en/ru — so headings, body copy, and the `Monogram` component all stay
 visually consistent across languages instead of swapping fonts per locale.
-There is no dark-mode variant — the theme is a single warm/light palette by
-design.
+There is no dark-mode variant — every theme (below) is a single warm/light
+palette by design, same fonts throughout.
+
+**Multiple palettes, one token set.** The table above is the *default*
+(Marriage) palette. A Christening gets one of three others —
+`christening-boy`, `christening-girl`, or a neutral `christening` fallback —
+chosen by `resolveTheme()` (`src/lib/theme.ts`) from the celebration's
+`type`/`childGender` (`childGender` is set in the admin's Celebration Info tab
+for a Christening; `null` otherwise — see the app's `PUBLIC-API.md`).
+`CelebrationGate.tsx` stamps the result on `<html data-theme="...">` (or
+removes it for a Marriage); `index.css` redeclares the same `--color-natural-*`
+properties under `:root[data-theme="..."]`, so every `bg-natural-*`/
+`text-natural-*` utility repaints by itself. Code that can't use the CSS
+variables (the Events map's SVG markers) reads them at runtime with
+`getComputedStyle`. Add a palette with a new `:root[data-theme="..."]` block
+plus a case in `resolveTheme()`. Recovered from the 2026-08 snapshot (branch
+`recovered/thinkpositive-2026-08-26`).
 
 **Favicons** are the same brand-kit set as the admin (`app.our-venues.com/src/public/`):
 `favicon.ico`, `favicon-{16,32,48}x*.png`, `apple-touch-icon.png`, the
@@ -144,6 +159,8 @@ sits above `MainLayout` in `App.tsx`'s route tree and, on load:
    nested route via `useCelebration()` (`src/context/CelebrationContext.tsx`)
    — this is what `Navbar` and `InvitationPage` pull the couple's real
    names/date/type from for `<Monogram>`, instead of hardcoded demo data.
+   The gate also stamps the celebration's `data-theme` on `<html>` — see
+   "Theme" above.
 
 **How the page is served in practice** (see the backend's
 `docs/CELEBRATION-SUBDOMAINS.md`): the backend's `/api/site/entry` serves
