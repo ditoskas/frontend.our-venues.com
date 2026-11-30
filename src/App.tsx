@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useCelebration } from '@/context/CelebrationContext'
 import { routerBasename } from '@/lib/celebrationId'
 import { CelebrationGate } from '@/components/CelebrationGate'
 import { PrivacySiteGate } from '@/components/PrivacySiteGate'
@@ -13,6 +14,14 @@ import { HappeningNowPage } from '@/pages/HappeningNowPage'
 import { LiveDisplayPage } from '@/pages/LiveDisplayPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { CheckinPage } from '@/pages/CheckinPage'
+
+// `celebrationInfo.showReservation` off → the page doesn't exist for this
+// celebration, same 404 as an unknown route.
+function ReservationRoute() {
+  const { celebration } = useCelebration()
+  if (!celebration.celebrationInfo.showReservation) return <Navigate to="/404" replace />
+  return <ReservationPage />
+}
 
 function App() {
   return (
@@ -29,7 +38,8 @@ function App() {
             <Route element={<MainLayout />}>
               <Route index element={<InvitationPage />} />
               <Route path="events" element={<EventsPage />} />
-              <Route path="reservation" element={<ReservationPage />} />
+              {/* Doesn't exist (404) while "Show Reservation" is off. */}
+              <Route path="reservation" element={<ReservationRoute />} />
               <Route path="reception-seating" element={<ReceptionSeatingPage />} />
               {/* Deliberately not in Navbar's nav items — reachable only via
                   its direct URL, see GuestListPage.tsx. */}

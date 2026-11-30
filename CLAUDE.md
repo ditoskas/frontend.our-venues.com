@@ -143,7 +143,12 @@ component (`size="sm"`) on the left linking home, the 5 nav items in the
 middle (Invitation `/`, Events `/events`, Reservation `/reservation`,
 Reception Seating `/reception-seating`, Happening Now `/happening-now`,
 each with a `lucide-react` icon and an i18n label from `nav.*`), and
-`LanguageSwitcher` on the right. Nav item labels are hidden below the `lg`
+`LanguageSwitcher` on the right. Optional items are filtered per
+celebration: Reservation / Reception Seating / Happening Now by their
+`celebrationInfo.showReservation`/`showSeating`/`showLive` flag (`showKey`),
+Events only while `celebration.events` isn't empty (`needsEvents`). With
+`showReservation` off the `/reservation` route doesn't exist at all
+(`ReservationRoute` in `App.tsx` → `/404`). Nav item labels are hidden below the `lg`
 breakpoint (icon-only) to keep the bar from wrapping on mobile — the same
 pattern `Monogram`'s `size="sm"` text uses (`hidden sm:block`).
 
@@ -265,7 +270,8 @@ though the code/verification behind it is now real.
 ## Reservation page
 
 `src/pages/ReservationPage.tsx` (route `/reservation`, inside
-`PrivacySiteGate`/`MainLayout` like the rest of the real site) is the
+`PrivacySiteGate`/`MainLayout` like the rest of the real site, and only
+when `celebrationInfo.showReservation` is on — otherwise 404) is the
 RSVP flow, modeled on the reference template's `RsvpConfirmation.tsx`
 component but wired to real endpoints instead of local state:
 
@@ -332,8 +338,8 @@ The modal is **login (skippable) then the post form**, not always both:
 ## Events page
 
 `src/pages/EventsPage.tsx` (route `/events`, not gated by any
-`celebrationInfo.show*` flag — Events is always visible, unlike Reception
-Seating/Happening Now) is a full-width, edge-to-edge layout deliberately
+`celebrationInfo.show*` flag — its nav item is hidden only while the
+celebration has no events; the route itself still works) is a full-width, edge-to-edge layout deliberately
 breaking from every other page's centered `max-w-* mx-auto` shape: a
 Google Map filling the remaining viewport below the sticky navbar
 (`h-[calc(100vh-4.5rem)]`/`md:h-[calc(100vh-5rem)]`, matching `Navbar`'s

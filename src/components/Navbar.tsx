@@ -11,11 +11,13 @@ const navItems: {
   end?: boolean
   labelKey: string
   icon: LucideIcon
-  showKey?: 'showLive' | 'showSeating'
+  showKey?: 'showLive' | 'showSeating' | 'showReservation'
+  /** Hidden while the celebration has no events. */
+  needsEvents?: boolean
 }[] = [
   { to: '/', end: true, labelKey: 'nav.invitation', icon: Heart },
-  { to: '/events', labelKey: 'nav.events', icon: CalendarDays },
-  { to: '/reservation', labelKey: 'nav.reservation', icon: Ticket },
+  { to: '/events', labelKey: 'nav.events', icon: CalendarDays, needsEvents: true },
+  { to: '/reservation', labelKey: 'nav.reservation', icon: Ticket, showKey: 'showReservation' },
   { to: '/reception-seating', labelKey: 'nav.receptionSeating', icon: Users, showKey: 'showSeating' },
   { to: '/happening-now', labelKey: 'nav.happeningNow', icon: Sparkles, showKey: 'showLive' },
 ]
@@ -27,10 +29,11 @@ export function Navbar() {
   // Gate nav items behind their celebrationInfo.show* flag, if they have
   // one — see PUBLIC-API.md's celebration route ("Reception Seating" /
   // "Happening Now" / "Reservation" nav items are admin-toggled per
-  // celebration). "Reservation" doesn't have a showKey yet and always
-  // renders.
+  // celebration). "Events" is hidden while there are no events.
   const visibleNavItems = navItems.filter(
-    (item) => !item.showKey || celebration.celebrationInfo[item.showKey]
+    (item) =>
+      (!item.showKey || celebration.celebrationInfo[item.showKey]) &&
+      (!item.needsEvents || celebration.events.length > 0)
   )
 
   return (
