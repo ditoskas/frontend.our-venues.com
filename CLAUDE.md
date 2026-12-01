@@ -45,24 +45,25 @@ visually consistent across languages instead of swapping fonts per locale.
 There is no dark-mode variant — every theme (below) is a single warm/light
 palette by design, same fonts throughout.
 
-**Multiple palettes, one token set.** The table above is the *default*
-(Marriage) palette. A Christening gets one of three others —
-`christening-boy`, `christening-girl`, or a neutral `christening` fallback —
-chosen by `resolveTheme()` (`src/lib/theme.ts`) from the celebration's
-`type`/`childGender` (`childGender` is set in the admin's Celebration Info tab
-for a Christening; `null` otherwise — see the app's `PUBLIC-API.md`).
-`CelebrationGate.tsx` stamps the result on `<html data-theme="...">` (or
-removes it for a Marriage); `index.css` redeclares the same `--color-natural-*`
-properties under `:root[data-theme="..."]`, so every `bg-natural-*`/
-`text-natural-*` utility repaints by itself. Code that can't use the CSS
-variables (the Events map's SVG markers) reads them at runtime with
-`getComputedStyle`. Add a palette with a new `:root[data-theme="..."]` block
-plus a case in `resolveTheme()`.
+**One palette per celebration, one token set.** The table above is only the
+fallback. Every celebration has its own palette, generated **by the backend**
+from one base color the admin picks ("Site color" in Celebration Info; empty =
+a default per type / child gender) and returned as `theme` on the public
+celebration (`{ base, bg, text, accent, border, muted, soft, dashed }`, see
+the app's `PUBLIC-API.md` and its CLAUDE.md "Site theme"). `CelebrationGate.tsx`
+calls `applyTheme()` (`src/lib/theme.ts`), which sets `--color-natural-*`
+inline on `<html>` (and updates `<meta name="theme-color">`), so every
+`bg-natural-*`/`text-natural-*` utility repaints by itself. The backend's site
+entry route also injects the same variables as a `<style>` into
+`index.html`, so the page never flashes the fallback colors. Don't generate
+colors here or hard-code per-theme CSS — the palette logic lives in the app's
+`lib/theme.ts`. Code that can't use the CSS variables (the Events map's SVG
+markers) reads them at runtime with `getComputedStyle`.
 
 **Christening look.** The invitation `Hero` has two looks: the dark,
 photo-led one for a Marriage (stone overlay), and a light one for a
 Christening built from the theme tokens (photo under a `natural-bg` wash,
-`natural-text`/`natural-accent`), so the boy / girl palette shows from the
+`natural-text`/`natural-accent`), so the celebration's palette shows from the
 first screen. A Christening says only who it's for — the baby's
 `childName` once set (`celebrationNames()`, `src/lib/celebrationNames.ts`;
 the parents' names until then) — and uses lucide `Sparkles` where a wedding

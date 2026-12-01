@@ -13,8 +13,8 @@ export const FALLBACK_HERO_IMAGE =
 
 // Two looks:
 // - Marriage: the dark, photo-led hero (stone overlay, light text).
-// - Christening: a light hero in the celebration's palette (boy / girl /
-//   neutral, see `@/lib/theme`): the photo under a wash of `natural-bg`, text
+// - Christening: a light hero in the celebration's palette (its base color,
+//   see `@/lib/theme`): the photo under a wash of `natural-bg`, text
 //   in `natural-text`, accents in `natural-accent` — so the theme shows from
 //   the first screen. Says only who it's for: the baby's name once set
 //   (`@/lib/celebrationNames`), never the parents.
