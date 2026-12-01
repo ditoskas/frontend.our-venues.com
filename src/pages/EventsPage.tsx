@@ -16,7 +16,7 @@ const DEFAULT_CENTER = { lat: 37.9838, lng: 23.7275 }
 const PAST_MARKER_COLOR = '#b8b8a8'
 const MARKER_SIZE = 30
 
-// The active palette's color (a Christening theme overrides it on <html>,
+// The active palette's color (the celebration's palette is set on <html>,
 // see `@/lib/theme`) — the marker is an SVG image, so it can't use the CSS
 // variable directly. Falls back to the default palette.
 function paletteColor(name: 'accent' | 'bg', fallback: string): string {
