@@ -99,6 +99,10 @@ export interface PublicCelebration {
     countdownParagraph: LocalizedText
     /** Christening only: free text about the godparent(s), may span lines (all-null for a Marriage). */
     godparentInfo: LocalizedText
+    /** Cover text colors ("#rrggbb"); null = the hero's usual colors.
+     *  Date: heart/sparkles icon + date line. Info: all other cover text. */
+    heroDateColor?: string | null
+    heroInfoColor?: string | null
     heroBackgroundUrl: string | null
     invitationUrl: string | null
     maxGuestsPerInvitation: number | null
